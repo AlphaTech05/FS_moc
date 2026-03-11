@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="N satish kumar">
+    <title>FULL_STACK_MASTER_AI | ALPHA TECH SOURCES</title>
+    <link rel="icon" type="image/jpeg" href="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg">
+    <style>
+        :root { --primary: #00ff88; --bg: #050505; --card: #111; --text: #eee; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+        header { height: 75px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; border-bottom: 2px solid var(--primary); background: #000; position: sticky; top: 0; z-index: 100; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
+        .timer { font-family: monospace; color: #ff3366; font-size: 1.8rem; font-weight: bold; }
+        .container { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 25px; }
+        .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; width: 95%; max-width: 1200px; }
+        .box { background: var(--card); border: 1px solid #222; border-radius: 25px; height: 400px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: 0.3s; }
+        .active-box { border-color: var(--primary); box-shadow: 0 0 30px rgba(0, 255, 136, 0.15); }
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .ai-avatar { width: 180px; height: 180px; border-radius: 50%; border: 4px solid var(--primary); object-fit: cover; }
+        .talking { animation: pulse 1s infinite; border-color: #fff; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .transcript-wrap { width: 95%; max-width: 1000px; margin-top: 30px; background: #000; padding: 25px; border-radius: 15px; border-left: 8px solid var(--primary); min-height: 80px; font-size: 1.1rem; }
+        .btn { padding: 15px 40px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; background: var(--primary); color: #000; text-transform: uppercase; letter-spacing: 1px; }
+        .btn:hover { background: #fff; transform: translateY(-3px); }
+        footer { text-align: center; padding: 25px; background: #000; color: #555; font-size: 0.9rem; border-top: 1px solid #111; }
+        #results-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; overflow-y: auto; padding: 50px 20px; }
+        .report-card { max-width: 1000px; margin: 0 auto; background: var(--card); padding: 40px; border-radius: 30px; border: 1px solid #222; }
+        .q-entry { margin-bottom: 35px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+        .best-ans { color: #00ff88; background: rgba(0, 255, 136, 0.05); padding: 15px; border-radius: 10px; margin-top: 15px; display: block; border-left: 4px solid #00ff88; font-size: 0.95rem; }
+        .score-val { font-size: 4rem; text-align: center; color: var(--primary); font-weight: 900; margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="logo-img">
+        <div style="font-weight:900;">ALPHA TECH <span style="color:var(--primary)">SOURCES</span></div>
+    </div>
+    <div class="timer" id="timer">15:00</div>
+</header>
+
+<div class="container">
+    <div class="stage">
+        <div class="box active-box">
+            <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="ai-avatar" id="ai-img">
+            <h3 id="ai-status" style="margin-top:20px; color: var(--primary);">FULL STACK ENGINE STANDBY</h3>
+        </div>
+        <div class="box">
+            <video id="user-vid" autoplay playsinline muted></video>
+        </div>
+    </div>
+    <div class="transcript-wrap" id="transcript">Welcome to the 100-Question Grand Full Stack Challenge. Press Initialize to begin (20 Questions / 15 Mins).</div>
+    <div style="margin-top:25px; display:flex; gap:15px;">
+        <button class="btn" id="start-btn" onclick="startInterview()">Initialize Session</button>
+        <button class="btn" id="next-btn" onclick="nextStep()" style="display:none">Submit & Next</button>
+    </div>
+</div>
+
+<footer>© 2026 ALPHA TECH SOURCES KADAPA | Designed by N satish kumar</footer>
+
+<div id="results-screen">
+    <div class="report-card">
+        <h1 style="text-align:center;">Full Stack Master Report</h1>
+        <div class="score-val" id="score-display">0%</div>
+        <div id="report-body"></div>
+        <button class="btn" onclick="location.reload()" style="display:block; margin: 40px auto;">Retake Challenge</button>
+    </div>
+</div>
+
+<script>
+    const pool = [
+        // HTML/CSS
+        { q: "Explain the CSS Box Model.", best: "Content, Padding, Border, Margin." },
+        { q: "What is the difference between Flexbox and Grid?", best: "Flex is 1D, Grid is 2D." },
+        { q: "What is Semantic HTML?", best: "Tags that provide meaning like <header>, <section>." },
+        { q: "Explain CSS Specificity.", best: "Weight assigned to selectors determining which style applies." },
+        { q: "What is the purpose of Viewport Meta tag?", best: "Controls layout on mobile browsers." },
+        // JS
+        { q: "Explain Event Delegation.", best: "Single event listener on parent to handle child events." },
+        { q: "What is 'Hoisting'?", best: "Variable/Function declarations moved to the top of scope." },
+        { q: "Difference between Null and Undefined?", best: "Null is assigned value 'nothing'; Undefined means variable not initialized." },
+        { q: "What is a Higher Order Function?", best: "Function that takes or returns another function." },
+        { q: "Explain Async/Await.", best: "Syntactic sugar for handling Promises." },
+        // SQL
+        { q: "What are ACID properties?", best: "Atomicity, Consistency, Isolation, Durability." },
+        { q: "Difference between Inner and Left Join?", best: "Inner: match only; Left: all from left + matching right." },
+        { q: "What is a Primary Key?", best: "Unique identifier for a row, cannot be NULL." },
+        { q: "What is Normalization?", best: "Reducing data redundancy by organizing tables." },
+        { q: "Difference between Delete and Truncate?", best: "Delete is row-by-row (DML); Truncate is full-table wipe (DDL)." },
+        // JAVA
+        { q: "What are the 4 pillars of OOP?", best: "Abstraction, Encapsulation, Inheritance, Polymorphism." },
+        { q: "Difference between Interface and Abstract Class?", best: "Interface is a contract (100% abstract); Abstract class can have concrete methods." },
+        { q: "What is the JVM?", best: "Java Virtual Machine, allows Java to run on any device." },
+        { q: "Explain Method Overloading vs Overriding.", best: "Overloading: same name, diff parameters; Overriding: same name/params in child class." },
+        { q: "What is a Spring Bean?", best: "An object managed by the Spring IoC container." },
+        // PYTHON
+        { q: "What is the difference between List and Tuple?", best: "List is mutable; Tuple is immutable." },
+        { q: "What is a Python Decorator?", best: "Function that modifies behavior of another function." },
+        { q: "Explain Python GIL.", best: "Global Interpreter Lock, ensures only one thread runs at once." },
+        { q: "What is MVT in Django?", best: "Model View Template architecture." },
+        { q: "What are *args and **kwargs?", best: "Variables to pass dynamic arguments to functions." }
+    ];
+
+    // UPDATED: Removed "Full Stack Question i:" prefix from generated questions
+    for(let i=1; i<=75; i++) {
+        const topics = ['Redis','Docker','JWT','REST APIs','CI/CD Pipelines','Unit Testing','Microservices','Kubernetes','AWS S3','GraphQL'];
+        const topic = topics[i % topics.length];
+        pool.push({
+            q: `Explain the role and importance of ${topic} in modern full-stack development.`, 
+            best: `Standard industry application and benefits of ${topic}.`
+        });
+    }
+
+    const intro = { q: "Welcome to the Grand Master Challenge. Please introduce yourself and specify your proficiency in HTML, CSS, JS, SQL, Java, and Python.", best: "Name, background, and summary of full-stack skill set." };
+
+    let sessionQs = [], currentIdx = 0, userLog = [], timeLeft = 900, timerId, recognition, synth = window.speechSynthesis, voice;
+
+    function loadVoices() { voice = synth.getVoices().find(v => v.name.includes('Female')); }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+
+    async function startInterview() {
+        const random19 = [...pool].sort(() => 0.5 - Math.random()).slice(0, 19);
+        sessionQs = [intro, ...random19];
+
+        document.getElementById('start-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'block';
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('user-vid').srcObject = stream;
+
+        startTimer();
+        initRecognition();
+        ask();
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) finishInterview();
+        }, 1000);
+    }
+
+    function ask() {
+        if (currentIdx >= sessionQs.length) { finishInterview(); return; }
+        const text = sessionQs[currentIdx].q;
+        updateUI("AI", text);
+
+        const msg = new SpeechSynthesisUtterance(text);
+        if (voice) msg.voice = voice;
+        msg.onstart = () => { document.getElementById('ai-img').classList.add('talking'); };
+        msg.onend = () => { 
+            document.getElementById('ai-img').classList.remove('talking'); 
+            try { recognition.start(); } catch(e) {}
+        };
+        synth.speak(msg);
+    }
+
+    function initRecognition() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SR(); recognition.continuous = true; recognition.interimResults = true;
+        recognition.onresult = (e) => {
+            let str = "";
+            for (let i = e.resultIndex; i < e.results.length; i++) str += e.results[i][0].transcript;
+            document.getElementById('transcript').innerHTML = `<strong>YOU:</strong> ${str}`;
+            userLog[currentIdx] = { q: sessionQs[currentIdx].q, ans: str, best: sessionQs[currentIdx].best };
+        };
+    }
+
+    function nextStep() {
+        recognition.stop();
+        if(!userLog[currentIdx]) userLog[currentIdx] = { q: sessionQs[currentIdx].q, ans: "(Silent)", best: sessionQs[currentIdx].best };
+        currentIdx++;
+        setTimeout(ask, 500);
+    }
+
+    function updateUI(role, text) { document.getElementById('transcript').innerHTML = `<strong>${role}:</strong> ${text}`; }
+
+    function finishInterview() {
+        clearInterval(timerId); synth.cancel();
+        document.getElementById('results-screen').style.display = 'block';
+        const body = document.getElementById('report-body');
+        let words = 0;
+        userLog.forEach(item => {
+            words += (item.ans || "").split(" ").length;
+            body.innerHTML += `
+                <div class="q-entry">
+                    <strong>Q: ${item.q}</strong>
+                    <div style="margin: 10px 0; color: #999;"><em>Ans:</em> ${item.ans}</div>
+                    <div class="best-ans"><em>Reference:</em> ${item.best}</div>
+                </div>
+            `;
+        });
+        document.getElementById('score-display').innerText = Math.min(Math.floor((words/400)*100), 100) + "% Engagement";
+    }
+</script>
+</body>
+</html>
